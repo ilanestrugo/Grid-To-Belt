@@ -2,13 +2,15 @@
 
 The run parameters are taken from the archived 2025 results, so every configuration
 reported in the paper is rerun with the same layout, horizon, warm-up, funnel and belt settings:
-  factorial  - Tables 2-3 and the throughput figures (results NEW.csv, 530 runs)
+  factorial  - Tables 2-3 and the throughput figures (archive/results_2025.csv, 530 runs)
   demand     - Table 4, fast belts, 40x120 grid, 11 profiles, 20,000 steps
   slowbelt   - slow-belt demand study, 34x34 grid, 3 profiles x seeds 1-6, 2,000 steps
-  storage    - Appendix B, 60x80 grid, 15 belts, storage 0/2/4/6/8 (results OLD.csv rows 430, 800, 993, 991, 994)
+  storage    - Appendix B, 60x80 grid, 15 belts, storage 0/2/4/6/8 (from an earlier 2024 results file)
   timing     - Table 5 runs and per-step timing; run serially on an idle machine after the batch
 
-Usage: python make_jobs.py [path to the Sorting archive]
+Usage: python make_jobs.py [path to the original Sorting archive]
+Without an argument the job lists are rebuilt from archive/results_2025.csv and the layouts already in
+layouts/ are kept. With the original archive folder, the layout files are also copied again from it.
 """
 
 import csv
@@ -18,9 +20,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ARCHIVE = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parents[2]
-EXP = ARCHIVE / "Experiment_April2024_Funnels"
-LAYOUT_ROOT = EXP / "Funnel Layout Files"
+ARCHIVE = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+LAYOUT_ROOT = ARCHIVE / "Experiment_April2024_Funnels" / "Funnel Layout Files" if ARCHIVE else None
 
 
 def find_layout(name):
@@ -39,7 +40,7 @@ def command(layout, T, warmup, buffer, exit_rate, seed, dist, out, extra=""):
 
 jobs = []  # (job id, group, estimated seconds, command)
 
-with open(EXP / "results NEW.csv", newline="", encoding="utf-8-sig") as f:
+with open(HERE / "archive" / "results_2025.csv", newline="", encoding="utf-8-sig") as f:
     rows = [r for r in csv.reader(f) if r and r[0].strip() and not r[0].startswith("file")]
 factorial = [r for r in rows if not (len(r) > 24 and r[24].strip()[:1].isalpha())]
 for k, r in enumerate(factorial, start=1):
@@ -86,7 +87,10 @@ layouts = HERE / "layouts"
 layouts.mkdir(exist_ok=True)
 names = {cmd.split("layouts/")[1].split()[0] for _, _, _, cmd in jobs + timing}
 for name in sorted(names):
-    shutil.copy2(find_layout(name), layouts / name)
+    if LAYOUT_ROOT:
+        shutil.copy2(find_layout(name), layouts / name)
+    elif not (layouts / name).exists():
+        raise FileNotFoundError(f"layouts/{name} is missing; pass the original archive folder")
 
 with open(HERE / "jobs.tsv", "w", newline="\n") as f:
     for jid, group, est, cmd in jobs:

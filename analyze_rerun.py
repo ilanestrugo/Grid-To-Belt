@@ -1,17 +1,17 @@
-"""Recompute every simulated number of Grid2Belt.tex (R1) from the Shlomo6 rerun, side by side with the 2025 archive.
+"""Recompute every simulated number of the R1 manuscript from the Shlomo6 rerun, side by side with the
+results of the submitted version (archive/results_2025.csv).
 
 Usage: python analyze_rerun.py [output folder, default rerun_shlomo6/analysis]
-Writes report.json and the LaTeX rows of Tables 2 and 3 (old = archive, new = rerun), and prints the
-warm-up window check, the exact speed gains and the table cells that changed.
+Writes report.json and the LaTeX rows of Tables 2 and 3 (old = submitted version, new = rerun), and prints
+the warm-up window check, the exact speed gains and the table cells that changed. Python 3.10 or later.
 """
 import csv, math, re, sys, json
 from pathlib import Path
 from statistics import mean, median, NormalDist, correlation, stdev
 
 SIM = Path(__file__).resolve().parent
-R1 = SIM.parent
 RES = SIM / "rerun_shlomo6"
-ARCH = R1.parents[1] / "Experiment_April2024_Funnels" / "results NEW.csv"
+ARCH = SIM / "archive" / "results_2025.csv"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else RES / "analysis"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -211,8 +211,6 @@ for p, v in sb.items():
         h = tq * stdev(dd) / math.sqrt(6)
         srep[p]["diff"] = (round(mean(dd), 3), round(mean(dd) - h, 3), round(mean(dd) + h, 3))
 rep["slow belt"] = srep
-tal = list(csv.DictReader(open(R1 / "slow_belt_results.csv")))
-rep["slow belt (Tal's Mac run, discharges/2000 mean by profile)"] = {p: round(mean(int(r["discharges"]) / 2000 for r in tal if r["profile"] == p), 3) for p in {r["profile"] for r in tal}}
 
 # ---------- storage (Appendix B) ----------
 st = []

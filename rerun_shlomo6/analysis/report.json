@@ -627,11 +627,6 @@
    ]
   }
  },
- "slow belt (Tal's Mac run, discharges/2000 mean by profile)": {
-  "center": 5.83,
-  "uniform": 6.208,
-  "edges": 5.974
- },
  "storage (s, admitted, adm/s, departed, dep/s)": [
   [
    0,
