@@ -1,0 +1,3 @@
+# Store and check out every file byte for byte (no line-ending conversion),
+# so shell scripts keep LF and file hashes match results/manifest.txt on every platform.
+* -text
