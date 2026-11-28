@@ -1,0 +1,9 @@
+started   2026-11-26T19:14:58+02:00
+host      shlomo6-pcl
+cpu       AMD Ryzen 9 5950X 16-Core Processor
+compiler  g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+flags     -O3 -std=c++17
+main.cpp  6ed1f2d4cd51f344c63e69f54eb5b59c5e0f4bae58413a4ec604ac859767b1fd
+jobs.tsv  a46d537e0b300e0c4098c4867f5a9ca4d71c043e4b0c70f488253a3caf7356fd
+batch done 2026-11-27T06:55:52+02:00
+timing done 2026-11-27T07:47:51+02:00

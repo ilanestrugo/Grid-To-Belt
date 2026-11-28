@@ -1,0 +1,33 @@
+36,36
+(4,0),(7,0),(10,0),(13,0),(16,0),(19,0),(22,0),(25,0),(28,0),(31,0),(4,35),(7,35),(10,35),(13,35),(16,35),(19,35),(22,35),(25,35),(28,35),(31,35)
+(0,12,0),(0,13,0),(0,14,0),(0,15,0),(0,16,1),(0,17,1),(0,18,1),(0,19,1),(0,20,2),(0,21,2),(0,22,2),(0,23,2),(35,12,3),(35,13,3),(35,14,3),(35,15,3),(35,16,4),(35,17,4),(35,18,4),(35,19,4),(35,20,5),(35,21,5),(35,22,5),(35,23,5)
+(0,0),(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(0,9),(0,10),(0,11),(0,24),(0,25),(0,26),(0,27),(0,28),(0,29),(0,30),(0,31),(0,32),(0,33),(0,34),(0,35),(35,0),(35,1),(35,2),(35,3),(35,4),(35,5),(35,6),(35,7),(35,8),(35,9),(35,10),(35,11),(35,24),(35,25),(35,26),(35,27),(35,28),(35,29),(35,30),(35,31),(35,32),(35,33),(35,34),(35,35),(1,0),(2,0),(3,0),(5,0),(6,0),(8,0),(9,0),(11,0),(12,0),(14,0),(15,0),(17,0),(18,0),(20,0),(21,0),(23,0),(24,0),(26,0),(27,0),(29,0),(30,0),(32,0),(33,0),(34,0),(1,35),(2,35),(3,35),(5,35),(6,35),(8,35),(9,35),(11,35),(12,35),(14,35),(15,35),(17,35),(18,35),(20,35),(21,35),(23,35),(24,35),(26,35),(27,35),(29,35),(30,35),(32,35),(33,35),(34,35)
+Initializing TEG...
+Time taken to initialize TEG: 84 milliseconds
+Simulating rectangular 36x36 system with 20 inputs and 24 outputs  T=5000  warmup=432  cool_down=432
+9% done.
+19% done.
+29% done.
+39% done.
+49% done.
+59% done.
+69% done.
+79% done.
+89% done.
+99% done.
+Simulation time: 66361 milliseconds
+Total number of items entered: 27487 in 5432 takts. The rate is 5.0602
+Total number of items entered after warmup: 25213 in 5000 takts. The rate (after warmup) is 5.0426
+Total number of items left: 27487 in 5432 takts. The rate is 5.0602
+Total number of items left after warmup beofre cool down: 25237 in 5000 takts. The rate (after warmup) is 5.0474
+Sim time / realtime ratio (takt = second): 0.0122167 in 5432 takts (less than 1 is good)
+Total number of movements (of items that entered aftetr warmup): 937557
+Total flow time (of items enter aftetr warmup): 1253396
+Mean flow time: 49.7123
+Total number of nodes: 506603088
+AUDIT,0,4249,4249
+AUDIT,1,4226,4226
+AUDIT,2,4195,4195
+AUDIT,3,4179,4179
+AUDIT,4,4222,4222
+AUDIT,5,4166,4166

@@ -1,0 +1,789 @@
+{
+ "factorial runs": 530,
+ "factorial runs with identical admissions old vs new": 530,
+ "|new exit - archived exit| items/s: median, max": [
+  0.0004,
+  0.0076
+ ],
+ "table configurations": 465,
+ "new runs |admission - departure| over table configs: median, max": [
+  0.006,
+  0.2294
+ ],
+ "table 1200: cells whose value or marking changed": 1,
+ "table 1200: changed values": [
+  [
+   [
+    "b",
+    8,
+    [
+     34,
+     34
+    ],
+    2,
+    1
+   ],
+   5.6,
+   5.5
+  ]
+ ],
+ "table 1200: marking-only changes": [],
+ "table 4800: cells whose value or marking changed": 3,
+ "table 4800: changed values": [
+  [
+   [
+    "a",
+    8,
+    [
+     40,
+     120
+    ],
+    4,
+    1
+   ],
+   7.0,
+   7.1
+  ],
+  [
+   [
+    "a",
+    8,
+    [
+     69,
+     69
+    ],
+    4,
+    2
+   ],
+   10.6,
+   10.5
+  ],
+  [
+   [
+    "b",
+    8,
+    [
+     80,
+     60
+    ],
+    4,
+    2
+   ],
+   8.8,
+   8.7
+  ]
+ ],
+ "table 4800: marking-only changes": [],
+ "text numbers (old)": {
+  "max 4800": [
+   15.733,
+   [
+    [
+     40,
+     120
+    ],
+    "a",
+    8,
+    4,
+    4
+   ]
+  ],
+  "max 1200": [
+   8.899,
+   [
+    [
+     20,
+     60
+    ],
+    "a",
+    4,
+    4,
+    4
+   ]
+  ],
+  "layout pairs, a wins, b wins, ties (exact counts)": [
+   225,
+   183,
+   42,
+   0
+  ],
+  "40x120 8b F4 speed 0.5->2.0 (a)": [
+   7.0,
+   15.7
+  ],
+  "40x120 8b F4 speed 0.5->2.0 (b)": [
+   7.1,
+   8.0
+  ],
+  "fig slow (0.5): width 1..4 x belts 6,8,10": [
+   [
+    5.6,
+    7.2,
+    8.4
+   ],
+   [
+    5.2,
+    6.9,
+    8.5
+   ],
+   [
+    5.3,
+    7.0,
+    8.6
+   ],
+   [
+    5.3,
+    7.0,
+    8.7
+   ]
+  ],
+  "fig fast (max usable speed): width 1..4 x belts 6,8,10": [
+   [
+    5.6,
+    7.2,
+    8.4
+   ],
+   [
+    9.9,
+    11.9,
+    12.2
+   ],
+   [
+    12.7,
+    14.5,
+    14.9
+   ],
+   [
+    14.1,
+    15.7,
+    15.6
+   ]
+  ],
+  "fig speed (F4): speed 1..4 x belts 6,8,10": [
+   [
+    5.3,
+    7.0,
+    8.7
+   ],
+   [
+    9.9,
+    12.0,
+    13.0
+   ],
+   [
+    12.8,
+    14.6,
+    14.6
+   ],
+   [
+    14.1,
+    15.7,
+    15.6
+   ]
+  ],
+  "speed gains 8b F4: 0.5->1.0, 1.5->2.0 (from rounded)": [
+   5.0,
+   1.1
+  ],
+  "60x80 10b F4 1.5 vs 2.0": [
+   11.9,
+   11.8
+  ],
+  "fig grid size 30x40 / 60x80, 6b F4, speed 1..4": [
+   [
+    5.3,
+    7.2,
+    7.5,
+    7.6
+   ],
+   [
+    5.2,
+    9.6,
+    11.6,
+    12.3
+   ]
+  ],
+  "40x120 8b F4 0.5 m/s (slow uniform ref)": 7.0,
+  "Table 3 cells lower than the next slower speed": [
+   [
+    [
+     [
+      60,
+      80
+     ],
+     "a",
+     10,
+     4,
+     4
+    ],
+    11.9,
+    11.8
+   ],
+   [
+    [
+     [
+      80,
+      60
+     ],
+     "a",
+     10,
+     4,
+     4
+    ],
+    10.4,
+    10.3
+   ],
+   [
+    [
+     [
+      69,
+      69
+     ],
+     "b",
+     10,
+     4,
+     4
+    ],
+    9.3,
+    9.2
+   ],
+   [
+    [
+     [
+      80,
+      60
+     ],
+     "b",
+     10,
+     4,
+     4
+    ],
+    9.5,
+    9.4
+   ],
+   [
+    [
+     [
+      60,
+      80
+     ],
+     "b",
+     8,
+     4,
+     4
+    ],
+    8.9,
+    8.8
+   ]
+  ]
+ },
+ "text numbers (new)": {
+  "max 4800": [
+   15.734,
+   [
+    [
+     40,
+     120
+    ],
+    "a",
+    8,
+    4,
+    4
+   ]
+  ],
+  "max 1200": [
+   8.9004,
+   [
+    [
+     20,
+     60
+    ],
+    "a",
+    4,
+    4,
+    4
+   ]
+  ],
+  "layout pairs, a wins, b wins, ties (exact counts)": [
+   225,
+   183,
+   42,
+   0
+  ],
+  "40x120 8b F4 speed 0.5->2.0 (a)": [
+   7.1,
+   15.7
+  ],
+  "40x120 8b F4 speed 0.5->2.0 (b)": [
+   7.1,
+   8.0
+  ],
+  "fig slow (0.5): width 1..4 x belts 6,8,10": [
+   [
+    5.6,
+    7.2,
+    8.4
+   ],
+   [
+    5.2,
+    6.9,
+    8.5
+   ],
+   [
+    5.3,
+    7.0,
+    8.6
+   ],
+   [
+    5.3,
+    7.1,
+    8.7
+   ]
+  ],
+  "fig fast (max usable speed): width 1..4 x belts 6,8,10": [
+   [
+    5.6,
+    7.2,
+    8.4
+   ],
+   [
+    9.9,
+    11.9,
+    12.2
+   ],
+   [
+    12.7,
+    14.5,
+    14.9
+   ],
+   [
+    14.1,
+    15.7,
+    15.6
+   ]
+  ],
+  "fig speed (F4): speed 1..4 x belts 6,8,10": [
+   [
+    5.3,
+    7.1,
+    8.7
+   ],
+   [
+    9.9,
+    12.0,
+    13.0
+   ],
+   [
+    12.8,
+    14.6,
+    14.6
+   ],
+   [
+    14.1,
+    15.7,
+    15.6
+   ]
+  ],
+  "speed gains 8b F4: 0.5->1.0, 1.5->2.0 (from rounded)": [
+   4.9,
+   1.1
+  ],
+  "60x80 10b F4 1.5 vs 2.0": [
+   11.9,
+   11.8
+  ],
+  "fig grid size 30x40 / 60x80, 6b F4, speed 1..4": [
+   [
+    5.3,
+    7.2,
+    7.5,
+    7.6
+   ],
+   [
+    5.2,
+    9.6,
+    11.6,
+    12.3
+   ]
+  ],
+  "40x120 8b F4 0.5 m/s (slow uniform ref)": 7.1,
+  "Table 3 cells lower than the next slower speed": [
+   [
+    [
+     [
+      60,
+      80
+     ],
+     "a",
+     10,
+     4,
+     4
+    ],
+    11.9,
+    11.8
+   ],
+   [
+    [
+     [
+      80,
+      60
+     ],
+     "a",
+     10,
+     4,
+     4
+    ],
+    10.4,
+    10.3
+   ],
+   [
+    [
+     [
+      69,
+      69
+     ],
+     "b",
+     10,
+     4,
+     4
+    ],
+    9.3,
+    9.2
+   ],
+   [
+    [
+     [
+      80,
+      60
+     ],
+     "b",
+     10,
+     4,
+     4
+    ],
+    9.5,
+    9.4
+   ],
+   [
+    [
+     [
+      60,
+      80
+     ],
+     "b",
+     8,
+     4,
+     4
+    ],
+    8.9,
+    8.8
+   ]
+  ]
+ },
+ "demand table (profile: mean, half-width, admissions/s, lag1)": {
+  "uniform": [
+   15.59,
+   0.12,
+   15.5838,
+   -0.51
+  ],
+  "discrete5": [
+   15.76,
+   0.11,
+   15.7432,
+   -0.58
+  ],
+  "discrete10": [
+   15.62,
+   0.11,
+   15.6016,
+   -0.56
+  ],
+  "discrete15": [
+   15.59,
+   0.09,
+   15.5893,
+   -0.56
+  ],
+  "discrete20": [
+   15.5,
+   0.1,
+   15.5,
+   -0.56
+  ],
+  "discrete25": [
+   15.44,
+   0.1,
+   15.4434,
+   -0.47
+  ],
+  "discrete5rev": [
+   15.73,
+   0.1,
+   15.7262,
+   -0.55
+  ],
+  "discrete10rev": [
+   15.6,
+   0.12,
+   15.5951,
+   -0.41
+  ],
+  "discrete15rev": [
+   15.52,
+   0.13,
+   15.5145,
+   -0.35
+  ],
+  "discrete20rev": [
+   15.44,
+   0.13,
+   15.4391,
+   -0.3
+  ],
+  "discrete25rev": [
+   15.41,
+   0.12,
+   15.4119,
+   -0.31
+  ]
+ },
+ "demand lag1 range": [
+  -0.58,
+  -0.3
+ ],
+ "demand max |adm - dep|": 0.014,
+ "demand skewed range": [
+  15.41,
+  15.76
+ ],
+ "demand discrete25 - uniform: diff, Bonferroni-endpoint interval, paired-series 95% interval": [
+  -0.15,
+  [
+   -0.43,
+   0.12
+  ],
+  [
+   -0.317,
+   0.008
+  ]
+ ],
+ "demand discrete25rev - uniform: diff, Bonferroni-endpoint interval, paired-series 95% interval": [
+  -0.18,
+  [
+   -0.47,
+   0.11
+  ],
+  [
+   -0.355,
+   -0.008
+  ]
+ ],
+ "slow belt": {
+  "uniform": {
+   "th": 6.223,
+   "busiest": 81.1,
+   "per_seed": [
+    6.159,
+    6.268,
+    6.1785,
+    6.24,
+    6.2585,
+    6.2355
+   ]
+  },
+  "discrete25": {
+   "th": 5.849,
+   "busiest": 93.4,
+   "per_seed": [
+    5.792,
+    5.8785,
+    5.878,
+    5.831,
+    5.7105,
+    6.0015
+   ],
+   "diff": [
+    -0.375,
+    -0.487,
+    -0.263
+   ]
+  },
+  "discrete25rev": {
+   "th": 5.978,
+   "busiest": 96.3,
+   "per_seed": [
+    5.9085,
+    5.9885,
+    5.989,
+    5.9395,
+    6.0705,
+    5.9725
+   ],
+   "diff": [
+    -0.245,
+    -0.294,
+    -0.196
+   ]
+  }
+ },
+ "slow belt (Tal's Mac run, discharges/2000 mean by profile)": {
+  "center": 5.83,
+  "uniform": 6.208,
+  "edges": 5.974
+ },
+ "storage (s, admitted, adm/s, departed, dep/s)": [
+  [
+   0,
+   58439,
+   11.6878,
+   58316,
+   11.6632
+  ],
+  [
+   2,
+   57960,
+   11.592,
+   58054,
+   11.6108
+  ],
+  [
+   4,
+   57491,
+   11.4982,
+   57608,
+   11.5216
+  ],
+  [
+   6,
+   57757,
+   11.5514,
+   57997,
+   11.5994
+  ],
+  [
+   8,
+   57757,
+   11.5514,
+   57997,
+   11.5994
+  ]
+ ],
+ "timing table": [
+  {
+   "grid": [
+    20,
+    60
+   ],
+   "belts": 4,
+   "allocated": 6008,
+   "window": 504,
+   "elapsed": 95.5,
+   "per_step": 0.017,
+   "per_meas": 0.019,
+   "entered": 44534,
+   "adm_rate": 8.91,
+   "flow": 78.3,
+   "dep_rate": 8.9,
+   "little": 698
+  },
+  {
+   "grid": [
+    30,
+    40
+   ],
+   "belts": 6,
+   "allocated": 5888,
+   "window": 444,
+   "elapsed": 62.5,
+   "per_step": 0.011,
+   "per_meas": 0.013,
+   "entered": 37845,
+   "adm_rate": 7.57,
+   "flow": 60.6,
+   "dep_rate": 7.558,
+   "little": 459
+  },
+  {
+   "grid": [
+    60,
+    80
+   ],
+   "belts": 6,
+   "allocated": 6728,
+   "window": 864,
+   "elapsed": 902.9,
+   "per_step": 0.154,
+   "per_meas": 0.181,
+   "entered": 61534,
+   "adm_rate": 12.31,
+   "flow": 119.5,
+   "dep_rate": 12.261,
+   "little": 1471
+  },
+  {
+   "grid": [
+    40,
+    120
+   ],
+   "belts": 8,
+   "allocated": 6968,
+   "window": 984,
+   "elapsed": 1681.9,
+   "per_step": 0.281,
+   "per_meas": 0.336,
+   "entered": 78329,
+   "adm_rate": 15.67,
+   "flow": 154.3,
+   "dep_rate": 15.734,
+   "little": 2417
+  }
+ ],
+ "timing: batch copies of the same runs (elapsed s)": [
+  163.3,
+  110.1,
+  2504.2,
+  3106.2
+ ],
+ "step timing (nearest rank)": [
+  {
+   "grid": [
+    20,
+    60
+   ],
+   "belts": 4,
+   "median": 9.54,
+   "p95": 41.01,
+   "p99": 41.84,
+   "over1s": 0,
+   "mean": 18.1,
+   "max": 0.042
+  },
+  {
+   "grid": [
+    30,
+    40
+   ],
+   "belts": 6,
+   "median": 8.41,
+   "p95": 29.67,
+   "p99": 32.11,
+   "over1s": 0,
+   "mean": 11.7,
+   "max": 0.033
+  },
+  {
+   "grid": [
+    40,
+    120
+   ],
+   "belts": 8,
+   "median": 130.31,
+   "p95": 708.32,
+   "p99": 718.18,
+   "over1s": 0,
+   "mean": 262.3,
+   "max": 0.726
+  }
+ ]
+}

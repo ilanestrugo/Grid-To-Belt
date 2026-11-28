@@ -1,0 +1,35 @@
+36,36
+(4,0),(7,0),(10,0),(13,0),(16,0),(19,0),(22,0),(25,0),(28,0),(31,0),(4,35),(7,35),(10,35),(13,35),(16,35),(19,35),(22,35),(25,35),(28,35),(31,35)
+(0,10,0),(0,11,0),(0,12,0),(0,14,1),(0,15,1),(0,16,1),(0,18,2),(0,19,2),(0,20,2),(0,22,3),(0,23,3),(0,24,3),(35,10,4),(35,11,4),(35,12,4),(35,14,5),(35,15,5),(35,16,5),(35,18,6),(35,19,6),(35,20,6),(35,22,7),(35,23,7),(35,24,7)
+(0,0),(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(0,9),(0,13),(0,17),(0,21),(0,25),(0,26),(0,27),(0,28),(0,29),(0,30),(0,31),(0,32),(0,33),(0,34),(0,35),(35,0),(35,1),(35,2),(35,3),(35,4),(35,5),(35,6),(35,7),(35,8),(35,9),(35,13),(35,17),(35,21),(35,25),(35,26),(35,27),(35,28),(35,29),(35,30),(35,31),(35,32),(35,33),(35,34),(35,35),(1,0),(2,0),(3,0),(5,0),(6,0),(8,0),(9,0),(11,0),(12,0),(14,0),(15,0),(17,0),(18,0),(20,0),(21,0),(23,0),(24,0),(26,0),(27,0),(29,0),(30,0),(32,0),(33,0),(34,0),(1,35),(2,35),(3,35),(5,35),(6,35),(8,35),(9,35),(11,35),(12,35),(14,35),(15,35),(17,35),(18,35),(20,35),(21,35),(23,35),(24,35),(26,35),(27,35),(29,35),(30,35),(32,35),(33,35),(34,35)
+Initializing TEG...
+Time taken to initialize TEG: 84 milliseconds
+Simulating rectangular 36x36 system with 20 inputs and 24 outputs  T=5000  warmup=432  cool_down=432
+9% done.
+19% done.
+29% done.
+39% done.
+49% done.
+59% done.
+69% done.
+79% done.
+89% done.
+99% done.
+Simulation time: 68896 milliseconds
+Total number of items entered: 31529 in 5432 takts. The rate is 5.80431
+Total number of items entered after warmup: 28908 in 5000 takts. The rate (after warmup) is 5.7816
+Total number of items left: 31529 in 5432 takts. The rate is 5.80431
+Total number of items left after warmup beofre cool down: 28909 in 5000 takts. The rate (after warmup) is 5.7818
+Sim time / realtime ratio (takt = second): 0.0126834 in 5432 takts (less than 1 is good)
+Total number of movements (of items that entered aftetr warmup): 1075850
+Total flow time (of items enter aftetr warmup): 1318280
+Mean flow time: 45.6026
+Total number of nodes: 505527229
+AUDIT,0,3662,3662
+AUDIT,1,3605,3605
+AUDIT,2,3598,3598
+AUDIT,3,3657,3657
+AUDIT,4,3654,3654
+AUDIT,5,3542,3542
+AUDIT,6,3641,3641
+AUDIT,7,3550,3550

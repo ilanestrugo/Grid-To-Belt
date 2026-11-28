@@ -1,0 +1,31 @@
+42,32
+(2,0),(6,0),(10,0),(14,0),(18,0),(22,0),(26,0),(30,0),(34,0),(38,0),(2,31),(6,31),(10,31),(14,31),(18,31),(22,31),(26,31),(30,31),(34,31),(38,31)
+(0,12,0),(0,13,0),(0,14,0),(0,16,1),(0,17,1),(0,18,1),(41,12,2),(41,13,2),(41,14,2),(41,16,3),(41,17,3),(41,18,3)
+(0,0),(0,1),(0,2),(0,3),(0,4),(0,5),(0,6),(0,7),(0,8),(0,9),(0,10),(0,11),(0,15),(0,19),(0,20),(0,21),(0,22),(0,23),(0,24),(0,25),(0,26),(0,27),(0,28),(0,29),(0,30),(0,31),(41,0),(41,1),(41,2),(41,3),(41,4),(41,5),(41,6),(41,7),(41,8),(41,9),(41,10),(41,11),(41,15),(41,19),(41,20),(41,21),(41,22),(41,23),(41,24),(41,25),(41,26),(41,27),(41,28),(41,29),(41,30),(41,31),(1,0),(3,0),(4,0),(5,0),(7,0),(8,0),(9,0),(11,0),(12,0),(13,0),(15,0),(16,0),(17,0),(19,0),(20,0),(21,0),(23,0),(24,0),(25,0),(27,0),(28,0),(29,0),(31,0),(32,0),(33,0),(35,0),(36,0),(37,0),(39,0),(40,0),(1,31),(3,31),(4,31),(5,31),(7,31),(8,31),(9,31),(11,31),(12,31),(13,31),(15,31),(16,31),(17,31),(19,31),(20,31),(21,31),(23,31),(24,31),(25,31),(27,31),(28,31),(29,31),(31,31),(32,31),(33,31),(35,31),(36,31),(37,31),(39,31),(40,31)
+Initializing TEG...
+Time taken to initialize TEG: 87 milliseconds
+Simulating rectangular 42x32 system with 20 inputs and 12 outputs  T=5000  warmup=444  cool_down=444
+9% done.
+19% done.
+29% done.
+39% done.
+49% done.
+59% done.
+69% done.
+79% done.
+89% done.
+99% done.
+Simulation time: 70386 milliseconds
+Total number of items entered: 26700 in 5444 takts. The rate is 4.90448
+Total number of items entered after warmup: 24398 in 5000 takts. The rate (after warmup) is 4.8796
+Total number of items left: 26700 in 5444 takts. The rate is 4.90448
+Total number of items left after warmup beofre cool down: 24404 in 5000 takts. The rate (after warmup) is 4.8808
+Sim time / realtime ratio (takt = second): 0.0129291 in 5444 takts (less than 1 is good)
+Total number of movements (of items that entered aftetr warmup): 967892
+Total flow time (of items enter aftetr warmup): 1300164
+Mean flow time: 53.2898
+Total number of nodes: 539179032
+AUDIT,0,6134,6134
+AUDIT,1,6103,6103
+AUDIT,2,6054,6054
+AUDIT,3,6113,6113

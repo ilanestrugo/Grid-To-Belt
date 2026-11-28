@@ -1,0 +1,7 @@
+T1	timing	./sim -d layouts/22X62_In20S_F4_Z4.txt -T 5000 -w 504 -c 504 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/timing/T1.csv
+T2	timing	./sim -d layouts/32X42_In20S_F6_Z4.txt -T 5000 -w 444 -c 444 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/timing/T2.csv
+T3	timing	./sim -d layouts/62X82_In40S_F6_Z4.txt -T 5000 -w 864 -c 864 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/timing/T3.csv
+T4	timing	./sim -d layouts/42X122_In40S_F8_Z4.txt -T 5000 -w 984 -c 984 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/timing/T4.csv
+P1	steptiming	./sim -d layouts/22X62_In20S_F4_Z4.txt -T 5000 -w 504 -c 504 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/steptiming/P1.csv --step_timing 300
+P2	steptiming	./sim -d layouts/32X42_In20S_F6_Z4.txt -T 5000 -w 444 -c 444 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/steptiming/P2.csv --step_timing 300
+P3	steptiming	./sim -d layouts/42X122_In40S_F8_Z4.txt -T 5000 -w 984 -c 984 -bl 100 -f -b 0 -e 4 -s 0 -dis uniform --audit -H -r results/steptiming/P3.csv --step_timing 300

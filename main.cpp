@@ -4,6 +4,12 @@
 //
 //  Created by Tal Raviv on 19/02/2024.
 //
+//  R1 release (FLEX-D-26-00473), based on the 2025-03-27 version:
+//  - destinations are drawn by a portable integer sampler (identical on every compiler);
+//  - departures are counted at the reserved discharge step (input step + flow time);
+//  - "# movements" counts non-wait transitions;
+//  - optional --audit, --weights and --step_timing.
+//
 
 
 #include <iostream>
@@ -15,9 +21,67 @@
 #include <limits>
 #include <list>
 #include <tuple>
-#include <tuple>
 #include <random>
+#include <algorithm>
+#include <cstdint>
+#include <cmath>
+#include <map>
+#include <sstream>
+#include <stdexcept>
 #include "argparse.hpp"
+
+const char* SIM_VERSION = "g2b-r1";
+
+// Portable destination sampler.
+// std::uniform_int_distribution and std::discrete_distribution are implemented differently
+// by each standard library, so the same seed gives different destinations on different compilers.
+// Here only the raw 32-bit output of std::mt19937 is used (fully specified by the C++ standard).
+// One draw per admitted item: position = floor(draw * W / 2^32), then the cumulative integer
+// weights select the destination. All profiles consume the same draws (common random numbers).
+// The bias relative to exact proportions is at most W / 2^32 per destination.
+int draw_destination(std::mt19937& gen, const std::vector<int>& weights, int total_weight) {
+    const uint64_t draw = static_cast<uint64_t>(gen()) & 0xFFFFFFFFull;
+    int position = static_cast<int>((draw * static_cast<uint64_t>(total_weight)) >> 32);
+    int dest = 0;
+    while (position >= weights[dest]) {
+        position -= weights[dest];
+        dest++;
+    }
+    return dest;
+}
+
+// Named demand profiles for eight belts, as integer weights with the proportions of the
+// 2025 version ("discreteG": side-to-center gap G%; "rev": reversed within each half; "mid": repeated half).
+std::vector<int> profile_weights(const std::string& name, int num_dests) {
+    static const std::map<std::string, std::vector<int>> halves = {
+        {"discrete5",  {20, 21, 22, 23}},
+        {"discrete10", {10, 11, 12, 13}},
+        {"discrete15", {20, 23, 26, 29}},
+        {"discrete20", { 5,  6,  7,  8}},
+        {"discrete25", { 4,  5,  6,  7}},
+    };
+    if (name == "uniform")
+        return std::vector<int>(num_dests, 1);
+    std::string base = name;
+    std::string variant = "";
+    for (const std::string suffix : {"rev", "mid"}) {
+        if (base.size() > suffix.size() && base.compare(base.size() - suffix.size(), suffix.size(), suffix) == 0) {
+            variant = suffix;
+            base = base.substr(0, base.size() - suffix.size());
+        }
+    }
+    auto it = halves.find(base);
+    if (it == halves.end())
+        throw std::invalid_argument("Unknown distribution: " + name);
+    if (num_dests != 8)
+        throw std::invalid_argument("Distribution " + name + " is defined for 8 belts only");
+    std::vector<int> h = it->second;
+    if (variant == "rev")
+        return {h[3], h[2], h[1], h[0], h[0], h[1], h[2], h[3]};
+    if (variant == "mid")
+        return {h[0], h[1], h[2], h[3], h[0], h[1], h[2], h[3]};
+    return {h[0], h[1], h[2], h[3], h[3], h[2], h[1], h[0]};
+}
 
 
 const int dir_stay = 0;
@@ -365,7 +429,8 @@ int find_path(int t_base, int node_0, int dest, std::list<std::tuple<int, int>> 
     //remove 1 from t becuase of t++ from 3 rows up
     t--;
 
-    number_of_movements = int(cost[c3d(node_belt, t)]/ costFactor); //divide by costFactor
+    // cost = costFactor per step + 1 per non-wait transition; t is the layer of the belt node
+    number_of_movements = cost[c3d(node_belt, t)] - costFactor * t;
 
     std::list<std::tuple<int, int, int>> path;  // (x,y, dir)
 
@@ -649,8 +714,22 @@ int main(int argc, const char * argv[]) {
         .scan<'i', int>(); // 'i' indicates an integer type
 
     program.add_argument("-dis", "--distribution")
-        .help("Specify the dest rand distribution type")
+        .help("Destination profile: uniform, discreteG, discreteGrev or discreteGmid (G = 5,10,15,20,25)")
         .default_value(std::string("uniform"));
+
+    program.add_argument("--weights")
+        .help("Comma-separated integer weights per destination (overrides --distribution)")
+        .default_value(std::string(""));
+
+    program.add_argument("--audit")
+        .help("Check counted departures against the discharge capacity used in the TEG")
+        .default_value(false)
+        .implicit_value(true);
+
+    program.add_argument("--step_timing")
+        .help("Time the first N steps after warmup individually, print TIMING lines and stop")
+        .default_value(0)
+        .scan<'i', int>();
 
     try {
       program.parse_args(argc, argv);
@@ -691,7 +770,7 @@ int main(int argc, const char * argv[]) {
     
     if (outFile.is_open()) {
         if (program["--header"] == true)
-            outFile  << std::endl << "file name, Lx x Ly, cells, T, seed, warmup, funnel, buffer size, buffer exit rate, cool down, number entered, number left, # movements, total flow time, entrance rate, mean movements, mean flow time, std flow time, # of blocks, std block entrance rate, simulation time, time ratio, total nodes, distribution type, out blocks"<< std::endl;
+            outFile << "file name,Lx x Ly,cells,T,seed,warmup,funnel,buffer size,buffer exit rate,cool down,number entered,number left,# movements,total flow time,entrance rate,exit rate,mean movements,mean flow time,std flow time,# of blocks,std block exit rate,simulation time,time ratio,total nodes,distribution type,audit,version,out blocks" << std::endl;
     } else {
         std::cerr << "Error: Unable to open file '" << program.get<std::string>("--results") << "' for appending";
         exit(1);
@@ -812,40 +891,38 @@ int main(int argc, const char * argv[]) {
     // Close the file
     inputFile.close();
 
-    //use this in the final version
-    std::mt19937 rng(seed); // Mersenne Twister generator, seeded with our determinstic seed to allow consistencey
-    std::uniform_int_distribution<> uniform_dest(0, int(Dests.size()-1));
+    std::mt19937 rng(seed); // Mersenne Twister generator, seeded with our deterministic seed
 
-    //case 1
-    std::discrete_distribution<int> discrete_dest_8belts_5gap({ 1, 1.05, 1.10, 1.15, 1.15, 1.10, 1.05, 1 });
-    //case 2
-    std::discrete_distribution<int> discrete_dest_8belts_10gap({ 1, 1.10, 1.20, 1.30, 1.30, 1.20, 1.10, 1 });
-    //case 3
-    std::discrete_distribution<int> discrete_dest_8belts_15gap({ 1, 1.15, 1.30, 1.45, 1.45, 1.30, 1.15, 1 });
-    //case 4
-    std::discrete_distribution<int> discrete_dest_8belts_20gap({ 1, 1.20, 1.40, 1.60, 1.60, 1.40, 1.20, 1 });
-    //case 5
-    std::discrete_distribution<int> discrete_dest_8belts_25gap({ 1, 1.25, 1.50, 1.75, 1.75, 1.50, 1.25, 1 });
-    //case 6
-    std::discrete_distribution<int> discrete_dest_8belts_5gap_rev({ 1.15, 1.10, 1.05, 1, 1, 1.05, 1.10, 1.15 });
-    //case 7
-    std::discrete_distribution<int> discrete_dest_8belts_10gap_rev({ 1.30, 1.20, 1.10, 1, 1, 1.10, 1.20, 1.30 });
-    //case 8
-    std::discrete_distribution<int> discrete_dest_8belts_15gap_rev({ 1.45, 1.30, 1.15, 1, 1, 1.15, 1.30, 1.45 });
-    //case 9
-    std::discrete_distribution<int> discrete_dest_8belts_20gap_rev({ 1.60, 1.40, 1.20, 1, 1, 1.20, 1.40, 1.60 });
-    //case 10
-    std::discrete_distribution<int> discrete_dest_8belts_25gap_rev({ 1.75, 1.50, 1.25, 1, 1, 1.25, 1.50, 1.75 });
-    //case 11
-    std::discrete_distribution<int> discrete_dest_8belts_5gap_mid({ 1, 1.05, 1.10, 1.15, 1, 1.05, 1.10, 1.15 });
-    //case 12
-    std::discrete_distribution<int> discrete_dest_8belts_10gap_mid({ 1, 1.10, 1.20, 1.30, 1, 1.10, 1.20, 1.30 });
-    //case 13
-    std::discrete_distribution<int> discrete_dest_8belts_15gap_mid({ 1, 1.15, 1.30, 1.45, 1, 1.15, 1.30, 1.45 });
-    //case 14
-    std::discrete_distribution<int> discrete_dest_8belts_20gap_mid({ 1, 1.20, 1.40, 1.60, 1, 1.20, 1.40, 1.60 });
-    //case 15
-    std::discrete_distribution<int> discrete_dest_8belts_25gap_mid({ 1, 1.25, 1.50, 1.75, 1, 1.25, 1.50, 1.75 });
+    // Destination weights (index = destination id in the layout file)
+    std::string dest_distribution = program.get<std::string>("--distribution");
+    std::vector<int> dest_weights;
+    try {
+        std::string weights_arg = program.get<std::string>("--weights");
+        if (weights_arg != "") {
+            std::stringstream ss(weights_arg);
+            std::string item;
+            while (std::getline(ss, item, ','))
+                dest_weights.push_back(std::stoi(item));
+            dest_distribution = "weights:" + weights_arg;
+            std::replace(dest_distribution.begin(), dest_distribution.end(), ',', ';');
+        }
+        else
+            dest_weights = profile_weights(dest_distribution, int(Dests.size()));
+    }
+    catch (const std::exception& err) {
+        std::cerr << "Error: " << err.what() << std::endl;
+        exit(1);
+    }
+    if (int(dest_weights.size()) != int(Dests.size())) {
+        std::cerr << "Error: " << dest_weights.size() << " weights for " << Dests.size() << " destinations" << std::endl;
+        exit(1);
+    }
+    int total_weight = 0;
+    for (int w : dest_weights) {
+        if (w < 0) { std::cerr << "Error: negative weight" << std::endl; exit(1); }
+        total_weight += w;
+    }
+    if (total_weight <= 0) { std::cerr << "Error: weights sum to zero" << std::endl; exit(1); }
 
 
     if (cool_down == 0)  cool_down = 6 * (Lx + Ly);
@@ -1120,10 +1197,18 @@ int main(int argc, const char * argv[]) {
     std::vector<double_t> items_enter(blockNum, 0);
     std::vector<double_t> items_leave(blockNum, 0);
     
-    std::string dest_distribution = program.get<std::string>("--distribution");
+    // Audit and per-step timing (optional)
+    const bool do_audit = (program["--audit"] == true);
+    const int step_timing = program.get<int>("--step_timing");
+    std::vector<int> scheduled_by_dest(Lz, 0);   // departures counted in the window, per destination
+    std::vector<long long> step_ns(step_timing > 0 ? step_timing : 0, 0);
+    std::vector<int> step_admissions(step_timing > 0 ? step_timing : 0, 0);
 
-    // Simulating dyanmic sorting
+    // Simulating dynamic sorting
     for (int t = 0; t < T+warmup; t++) {
+        if (step_timing > 0 && t == warmup + step_timing) break;
+        const int entered_at_step_start = count_entered;
+        auto step_start = std::chrono::steady_clock::now();
         if (t % ((T + warmup)/10) == 0 and t > 0) std::cout << 100 * t / (T + warmup) << "% done." << std::endl;
         if (verbose)  std::cout << "************ Takt:" << t << " ************** " << std::endl;
         if (t==warmup) {
@@ -1136,62 +1221,34 @@ int main(int argc, const char * argv[]) {
         for (const auto& input : Inputs) {
             int node_0 = input;
             if (get_TEG(node_0,t, dir_stay)) {
-                int dest = -1;
-                if (dest_distribution == "uniform")
-                    dest = uniform_dest(rng);
-                else if (dest_distribution == "discrete5")
-                    dest = discrete_dest_8belts_5gap(rng);
-                else if (dest_distribution == "discrete10")
-                    dest = discrete_dest_8belts_10gap(rng);
-                else if (dest_distribution == "discrete15")
-                    dest = discrete_dest_8belts_15gap(rng);
-                else if (dest_distribution == "discrete20")
-                    dest = discrete_dest_8belts_20gap(rng);
-                else if (dest_distribution == "discrete25")
-                    dest = discrete_dest_8belts_25gap(rng);
-                else if (dest_distribution == "discrete5rev")
-                    dest = discrete_dest_8belts_5gap_rev(rng);
-                else if (dest_distribution == "discrete10rev")
-                    dest = discrete_dest_8belts_10gap_rev(rng);
-                else if (dest_distribution == "discrete15rev")
-                    dest = discrete_dest_8belts_15gap_rev(rng);
-                else if (dest_distribution == "discrete20rev")
-                    dest = discrete_dest_8belts_20gap_rev(rng);
-                else if (dest_distribution == "discrete25rev")
-                    dest = discrete_dest_8belts_25gap_rev(rng);
-                else if (dest_distribution == "discrete5mid")
-                    dest = discrete_dest_8belts_5gap_mid(rng);
-                else if (dest_distribution == "discrete10mid")
-                    dest = discrete_dest_8belts_10gap_mid(rng);
-                else if (dest_distribution == "discrete15mid")
-                    dest = discrete_dest_8belts_15gap_mid(rng);
-                else if (dest_distribution == "discrete20mid")
-                    dest = discrete_dest_8belts_20gap_mid(rng);
-                else if (dest_distribution == "discrete25mid")
-                    dest = discrete_dest_8belts_25gap_mid(rng);
-                
+                int dest = draw_destination(rng, dest_weights, total_weight);
+
                 if (do_animation) itemDest.emplace_back(dest);
                 int num_of_movements = find_path(t, node_0 , dest, OutputsWithDest, Funnels, Belts, flow_time, total_nodes);
                 total_number_of_movements += num_of_movements;
                 total_flow_time += flow_time;
-                //items_leave[t+ flow_time][dest] += 1;
 
                 if (t >= warmup)
                 {
                     items_enter[(t - warmup) / blockLength] += 1; //save items entered per block
                 }
-                if (t+ num_of_movements >= warmup)
+                // the item is discharged from its funnel to the belt at step t + flow_time (reserved slot)
+                const int discharge_step = t + flow_time;
+                if (discharge_step >= warmup && discharge_step < warmup + T)
                 {
-                    if ((t + num_of_movements - warmup) / blockLength < blockNum)
-                    {
-                        count_left_no_warm_no_cool++;
-                        items_leave[(t + num_of_movements - warmup) / blockLength] += 1; //save items left per block
-                    }
+                    count_left_no_warm_no_cool++;
+                    items_leave[(discharge_step - warmup) / blockLength] += 1; //save items left per block
+                    scheduled_by_dest.at(dest)++;
                 }
-                total_flow_time_square += std::pow(flow_time, 2); 
+                total_flow_time_square += std::pow(flow_time, 2);
                 count_entered++;
                 count_left++;
             }
+        }
+        if (step_timing > 0 && t >= warmup) {
+            auto step_end = std::chrono::steady_clock::now();
+            step_ns[t - warmup] = std::chrono::duration_cast<std::chrono::nanoseconds>(step_end - step_start).count();
+            step_admissions[t - warmup] = count_entered - entered_at_step_start;
         }
     }
     
@@ -1219,13 +1276,45 @@ int main(int argc, const char * argv[]) {
     std::string blocks = "";
     int L = count_entered - count_before_warmup;
     double stdBlockLeft = calculateStandardDeviation(items_leave, mean, blocks);
-    double stdFlowTime = std::sqrt(total_flow_time_square / L - std::pow(flow_time / L, 2));
+    double stdFlowTime = std::sqrt(std::max(0.0, total_flow_time_square / L - std::pow(double(total_flow_time) / L, 2)));
 
- 
-    //"file name, Lx x Ly, cells, T, seed, warmup, funnel, buffer size, buffer exit rate, cool down, number entered, number left, # movements, total flow time, entrance rate, exit rate, mean movements, mean flow time, std flow time, # of blocks, std block exit rate, simulation time, time ratio, total nodes, out blocks, dest_distribution"
-    //06-05-24 on float(entered_after_warmup) / float(T): T-warmup reaplced by T
+    if (step_timing > 0) {
+        for (int i = 0; i < step_timing; i++)
+            std::cout << "TIMING," << i << "," << step_admissions[i] << "," << step_ns[i] << std::endl;
+        return 0;
+    }
+
+    // Audit: departures counted from path timestamps must equal the discharge capacity used in the TEG
+    std::string audit = "off";
+    if (do_audit) {
+        audit = "ok";
+        for (const auto& f : Funnels) {
+            const int node_f = std::get<0>(f);
+            const int z = std::get<1>(f);
+            int belt_dir = -1;
+            for (const auto& o : OutputsWithDest)
+                if (std::get<1>(o) == z)
+                    for (int d = 1; d < 5; d++)
+                        if (get_NEIGHBORS(std::get<0>(o), d) == node_f) belt_dir = d;
+            if (belt_dir < 0) { audit = "no-funnel-direction"; break; }
+            int used = 0;
+            for (int t = warmup; t < warmup + T; t++) {
+                const int residual = (int)TEG[((node_f * T1) + t) * 5 + belt_dir];
+                if (residual < 0 || residual > bufferExitRate) { audit = "FAIL-residual"; break; }
+                used += bufferExitRate - residual;
+            }
+            std::cout << "AUDIT," << z << "," << scheduled_by_dest.at(z) << "," << used << std::endl;
+            if (audit == "ok" && used != scheduled_by_dest.at(z)) audit = "FAIL";
+        }
+    }
+
     outFile.open(program.get<std::string>("--results"), std::ios::app);
-    outFile << fileName << "," << Lx <<"x" << Ly << "," << Lx*Ly << "," << T << "," << seed << "," << warmup << "," << funnel << "," << bufferSize << "," << bufferExitRate << "," << cool_down << "," << L << "," << count_left_no_warm_no_cool << "," << total_number_of_movements << "," << total_flow_time << "," << float(entered_after_warmup) / float(T) << "," << float(count_left_no_warm_no_cool) / float(T) << "," << float(total_number_of_movements) / entered_after_warmup << "," << float(total_flow_time) / entered_after_warmup << "," << stdFlowTime << "," << items_leave.size() << "," << stdBlockLeft << "," << duration.count() << "," << float(duration.count()) / (T * 1000) << "," << total_nodes << "," << dest_distribution << "," << blocks << std::endl;
+    outFile << fileName << "," << Lx <<"x" << Ly << "," << Lx*Ly << "," << T << "," << seed << "," << warmup << "," << funnel << "," << bufferSize << "," << bufferExitRate << "," << cool_down << "," << L << "," << count_left_no_warm_no_cool << "," << total_number_of_movements << "," << total_flow_time << "," << float(entered_after_warmup) / float(T) << "," << float(count_left_no_warm_no_cool) / float(T) << "," << float(total_number_of_movements) / entered_after_warmup << "," << float(total_flow_time) / entered_after_warmup << "," << stdFlowTime << "," << items_leave.size() << "," << stdBlockLeft << "," << duration.count() << "," << float(duration.count()) / (T * 1000) << "," << total_nodes << "," << dest_distribution << "," << audit << "," << SIM_VERSION << "," << blocks << std::endl;
+    if (audit.rfind("FAIL", 0) == 0) {
+        outFile.close();
+        std::cerr << "Audit failed: " << audit << std::endl;
+        return 2;
+    }
 
     outFile.close();
     
